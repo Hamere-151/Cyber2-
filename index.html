@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Phishing Detector</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#0f172a;
+    color:white;
+    text-align:center;
+    padding:40px;
+}
+
+.container{
+    max-width:600px;
+    margin:auto;
+    background:#1e293b;
+    padding:20px;
+    border-radius:12px;
+}
+
+textarea{
+    width:95%;
+    height:120px;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    margin-bottom:15px;
+}
+
+button{
+    padding:12px 24px;
+    border:none;
+    border-radius:8px;
+    background:#3b82f6;
+    color:white;
+    cursor:pointer;
+}
+
+.result{
+    margin-top:20px;
+    padding:15px;
+    border-radius:8px;
+}
+
+.safe{
+    background:#16a34a;
+}
+
+.suspicious{
+    background:#facc15;
+    color:black;
+}
+
+.phishing{
+    background:#dc2626;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔐 Phishing Detector</h1>
+
+<textarea id="inputText"
+placeholder="Paste suspicious message or link here"></textarea>
+
+<br>
+
+<button onclick="analyze()">Analyze</button>
+
+<div id="output"></div>
+
+</div>
+
+<script>
+
+function analyze(){
+
+    var text =
+        document.getElementById("inputText")
+        .value
+        .toLowerCase();
+
+    var score = 0;
+
+    var warnings = "";
+
+    if(
+        text.includes("urgent") ||
+        text.includes("immediately") ||
+        text.includes("act now")
+    ){
+        score += 30;
+        warnings += "<li>Uses urgency to pressure you</li>";
+    }
+
+    if(
+        text.includes("click here") ||
+        text.includes("verify now") ||
+        text.includes("login now")
+    ){
+        score += 25;
+        warnings += "<li>Suspicious call to action</li>";
+    }
+
+    if(
+        text.includes("password") ||
+        text.includes("bank") ||
+        text.includes("account")
+    ){
+        score += 20;
+        warnings += "<li>Requests sensitive information</li>";
+    }
+
+    if(
+        text.includes("http://") ||
+        text.includes(".xyz") ||
+        text.includes(".ru")
+    ){
+        score += 25;
+        warnings += "<li>Contains suspicious link</li>";
+    }
+
+    var resultText = "";
+    var className = "";
+
+    if(score >= 60){
+        resultText = "❌ Likely Phishing (" + score + "% risk)";
+        className = "phishing";
+    }
+    else if(score >= 30){
+        resultText = "⚠️ Suspicious (" + score + "% risk)";
+        className = "suspicious";
+    }
+    else{
+        resultText = "✅ Likely Safe (" + score + "% risk)";
+        className = "safe";
+    }
+
+    if(warnings === ""){
+        warnings = "<li>No warning signs detected</li>";
+    }
+
+    var output =
+        '<div class="result ' + className + '">' +
+        '<h2>' + resultText + '</h2>' +
+        '<ul>' + warnings + '</ul>' +
+        '</div>';
+
+    document.getElementById("output").innerHTML = output;
+}
+
+</script>
+
+</body>
+</html>
